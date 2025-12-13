@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block main %}
+<section class="cart_section layout_padding">
+  <div class="container">
+    <div class="heading_container heading_center">
+      <h2>Your Cart</h2>
+    </div>
+
+    {% if cart_items %}
+    <div class="cart-table-wrapper">
+      <table class="table cart-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Image</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Total</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cart_item in cart_items %}
+          <tr data-cart-row="{{ cart_item.id }}">
+            <td>{{ cart_item.item.Item_name }}</td>
+            <td>
+              <img src="{{ cart_item.item.Image.url }}" alt="{{ cart_item.item.Item_name }}" style="width: 80px; height: 80px; object-fit: cover;">
+            </td>
+            <td class="item-price" data-price="{{ cart_item.item.Price }}">₱{{ cart_item.item.Price|floatformat:2 }}</td>
+            <td>
+              <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                <button class="btn btn-sm decrease-qty" data-cart-id="{{ cart_item.id }}" style="width: 30px; height: 30px; padding: 0; background: #ff6b6b; color: white; border: none; border-radius: 5px;">−</button>
+                <span class="qty-display" data-cart-id="{{ cart_item.id }}" style="min-width: 30px; text-align: center; font-weight: bold;">{{ cart_item.quantity }}</span>
+                <button class="btn btn-sm increase-qty" data-cart-id="{{ cart_item.id }}" style="width: 30px; height: 30px; padding: 0; background: #22c55e; color: white; border: none; border-radius: 5px;">+</button>
+              </div>
+            </td>
+            <td class="item-total" data-cart-id="{{ cart_item.id }}">₱{{ cart_item.item_total|floatformat:2 }}</td>
+            <td>
+              <button class="btn btn-danger btn-sm remove-item" data-cart-id="{{ cart_item.id }}">
+                Remove
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" class="text-right"><strong>Total:</strong></td>
+            <td colspan="2"><strong id="cart-total">₱{{ total|floatformat:2 }}</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="cart-actions" style="margin-top: 30px; text-align: center;">
+      <a href="{% url 'Menu' %}" class="btn btn-secondary">Continue Shopping</a>
+      <a href="{% url 'checkout' %}" class="btn btn-success" style="margin-left: 10px;">Proceed to Checkout</a>
+    </div>
+
+    {% else %}
+    <div class="empty-cart text-center" style="padding: 50px;">
+      <i class="fa fa-shopping-cart" style="font-size: 80px; color: #ccc;"></i>
+      <h3 style="margin-top: 20px;">Your cart is empty</h3>
+      <p>Add some delicious items to your cart!</p>
+      <a href="{% url 'Menu' %}" class="btn btn-primary" style="margin-top: 20px;">Browse Menu</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+.cart_section {
+  min-height: 60vh;
+}
+
+.cart-table-wrapper {
+  overflow-x: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.cart-table {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.cart-table thead {
+  background-color: #ffbe33;
+  color: white;
+}
+
+.cart-table th, .cart-table td {
+  padding: 15px;
+  vertical-align: middle;
+  text-align: center;
+}
+
+.cart-table tbody tr {
+  border-bottom: 1px solid #ddd;
+  transition: opacity 0.3s ease;
+}
+
+.cart-table tbody tr.removing {
+  opacity: 0.5;
+}
+
+.cart-table tfoot {
+  background-color: #f8f9fa;
+  font-size: 18px;
+}
+
+.btn-danger {
+  background-color: #dc3545;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 4px;
+  color: white;
+  cursor: pointer;
+}
+
+.btn-danger:hover {
+  background-color: #c82333;
+}
+
+.cart-actions .btn {
+  padding: 12px 30px;
+  font-size: 16px;
+}
+
+/* Disable buttons during update */
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const removeButtons = document.querySelectorAll('.remove-item');
+  const decreaseButtons = document.querySelectorAll('.decrease-qty');
+  const increaseButtons = document.querySelectorAll('.increase-qty');
+  
+  // Remove item
+  removeButtons.forEach(button => {
+    button.addEventListener('click', function() {
+      const cartId = this.dataset.cartId;
+      
+      if (confirm('Are you sure you want to remove this item?')) {
+        const row = document.querySelector(`[data-cart-row="${cartId}"]`);
+        row.classList.add('removing');
+        
+        fetch(`/remove-from-cart/${cartId}/`, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            // Remove the row smoothly
+            row.style.transition = 'all 0.3s ease';
+            row.style.opacity = '0';
+            row.style.transform = 'translateX(-20px)';
+            
+            setTimeout(() => {
+              row.remove();
+              // Check if cart is empty
+              const tbody = document.querySelector('.cart-table tbody');
+              if (tbody.children.length === 0) {
+                location.reload(); // Reload to show empty cart message
+              } else {
+                updateCartTotal();
+              }
+            }, 300);
+          }
+        });
+      }
+    });
+  });
+
+  // Decrease quantity
+  decreaseButtons.forEach(button => {
+    button.addEventListener('click', function() {
+      const cartId = this.dataset.cartId;
+      updateQuantity(cartId, -1);
+    });
+  });
+
+  // Increase quantity
+  increaseButtons.forEach(button => {
+    button.addEventListener('click', function() {
+      const cartId = this.dataset.cartId;
+      updateQuantity(cartId, 1);
+    });
+  });
+
+  function updateQuantity(cartId, change) {
+    const qtyDisplay = document.querySelector(`.qty-display[data-cart-id="${cartId}"]`);
+    const currentQty = parseInt(qtyDisplay.textContent);
+    const newQty = currentQty + change;
+    
+    // Don't allow quantity to go below 1
+    if (newQty < 1) {
+      return;
+    }
+    
+    // Disable all buttons during update
+    const allButtons = document.querySelectorAll('.increase-qty, .decrease-qty, .remove-item');
+    allButtons.forEach(btn => btn.disabled = true);
+    
+    fetch(`/update-cart-quantity/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'X-CSRFToken': getCookie('csrftoken')
+      },
+      body: `cart_id=${cartId}&change=${change}`
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        // Update quantity display
+        qtyDisplay.textContent = data.new_quantity;
+        
+        // Update item total
+        const itemTotalCell = document.querySelector(`.item-total[data-cart-id="${cartId}"]`);
+        const itemPrice = parseFloat(document.querySelector(`[data-cart-row="${cartId}"] .item-price`).dataset.price);
+        const newItemTotal = (itemPrice * data.new_quantity).toFixed(2);
+        itemTotalCell.textContent = `₱${newItemTotal}`;
+        
+        // Update cart total
+        updateCartTotal();
+      } else if (data.error) {
+        alert(data.error);
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('An error occurred. Please try again.');
+    })
+    .finally(() => {
+      // Re-enable all buttons
+      allButtons.forEach(btn => btn.disabled = false);
+    });
+  }
+  
+  function updateCartTotal() {
+    let total = 0;
+    document.querySelectorAll('.item-total').forEach(cell => {
+      const itemTotal = parseFloat(cell.textContent.replace('₱', ''));
+      total += itemTotal;
+    });
+    document.getElementById('cart-total').textContent = `₱${total.toFixed(2)}`;
+  }
+});
+
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+      cookie = cookie.trim();
+      if (cookie.startsWith(name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+      }
+    }
+  }
+  return cookieValue;
+}
+</script>
+{% endblock main %}
