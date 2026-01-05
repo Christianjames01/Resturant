@@ -1,0 +1,616 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order #{{ order.id|stringformat:"06d" }} - FoodGrab{% endblock %}
+
+{% block class %}sub_page{% endblock class %}
+
+{% block main %}
+<section class="book_section layout_padding" style="padding-top: 50px;">
+    <div class="container">
+        <!-- Back Button -->
+        <div class="mb-4">
+            <a href="{% url 'order_history' %}" class="btn btn-back">
+                <i class="fa fa-arrow-left"></i> Back to Order History
+            </a>
+        </div>
+
+        <!-- Order Header -->
+        <div class="order-detail-card">
+            <div class="order-header-detail">
+                <div>
+                    <h2 class="order-title">Order #{{ order.id|stringformat:"06d" }}</h2>
+                    <p class="order-date" id="orderTime" data-order-time="{{ order.created_at.isoformat }}">
+                        <i class="fa fa-calendar"></i> 
+                        Placed on {{ order.created_at|date:"F d, Y" }} at {{ order.created_at|date:"g:i A" }}
+                    </p>
+                </div>
+                
+                {% if order.status == 'Pending' %}
+                    <span class="order-status status-pending">
+                        <i class="fa fa-clock"></i> {{ order.status }}
+                    </span>
+                {% elif order.status == 'Processing' %}
+                    <span class="order-status status-processing">
+                        <i class="fa fa-cog fa-spin"></i> {{ order.status }}
+                    </span>
+                {% elif order.status == 'Shipped' %}
+                    <span class="order-status status-shipped">
+                        <i class="fa fa-truck"></i> {{ order.status }}
+                    </span>
+                {% elif order.status == 'Delivered' %}
+                    <span class="order-status status-delivered">
+                        <i class="fa fa-check-circle"></i> {{ order.status }}
+                    </span>
+                {% else %}
+                    <span class="order-status status-cancelled">
+                        <i class="fa fa-times-circle"></i> {{ order.status }}
+                    </span>
+                {% endif %}
+            </div>
+
+            <!-- Customer Information -->
+            <div class="info-section">
+                <h3><i class="fa fa-user"></i> Customer Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Name:</span>
+                        <span class="info-value">{{ order.get_full_name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email:</span>
+                        <span class="info-value">{{ order.email }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Phone:</span>
+                        <span class="info-value">{{ order.phone }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delivery Address -->
+            <div class="info-section">
+                <h3><i class="fa fa-map-marker"></i> Delivery Address</h3>
+                <p class="address-text">{{ order.get_full_address }}</p>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="info-section">
+                <h3><i class="fa fa-credit-card"></i> Payment Method</h3>
+                <p class="payment-text">{{ order.payment_method|upper }}</p>
+            </div>
+
+            <!-- Order Items -->
+            <div class="info-section">
+                <h3><i class="fa fa-shopping-bag"></i> Order Items</h3>
+                <div class="items-table">
+                    {% for item in order_items %}
+                    <div class="item-row">
+                        <div class="item-info-detail">
+                            {% if item.item.Image %}
+                                <img src="{{ item.item.Image.url }}" 
+                                     alt="{{ item.item.Item_name }}" 
+                                     class="item-img"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="item-img-placeholder" style="display: none;">
+                                    <i class="fa fa-utensils"></i>
+                                </div>
+                            {% else %}
+                                <div class="item-img-placeholder">
+                                    <i class="fa fa-utensils"></i>
+                                </div>
+                            {% endif %}
+                            <div class="item-details">
+                                <h4>{{ item.item.Item_name }}</h4>
+                                <p>₱{{ item.price }} each</p>
+                            </div>
+                        </div>
+                        <div class="item-qty">x{{ item.quantity }}</div>
+                        <div class="item-total">₱{{ item.total }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="order-summary-detail">
+                <h3>Order Summary</h3>
+                <div class="summary-line">
+                    <span>Subtotal:</span>
+                    <span>₱{{ order.subtotal }}</span>
+                </div>
+                <div class="summary-line">
+                    <span>Delivery Fee:</span>
+                    <span>₱{{ order.delivery_fee }}</span>
+                </div>
+                <div class="summary-line">
+                    <span>Tax:</span>
+                    <span>₱{{ order.tax }}</span>
+                </div>
+                <div class="summary-line total-line">
+                    <span><strong>Total:</strong></span>
+                    <span><strong>₱{{ order.total }}</strong></span>
+                </div>
+            </div>
+
+            <!-- Order Notes -->
+            {% if order.notes %}
+            <div class="info-section">
+                <h3><i class="fa fa-sticky-note"></i> Order Notes</h3>
+                <p class="notes-text">{{ order.notes }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                {% if order.status == 'Delivered' %}
+                    <button type="button" class="btn btn-reorder" onclick="reorderItems({{ order.id }});">
+                        <i class="fa fa-refresh"></i> Reorder
+                    </button>
+                {% endif %}
+                
+                {% if order.status in 'Pending,Processing' %}
+                    <form method="POST" action="{% url 'cancel_order' order.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-cancel" onclick="return confirm('Are you sure you want to cancel this order?');">
+                            <i class="fa fa-times"></i> Cancel Order
+                        </button>
+                    </form>
+                {% endif %}
+                
+                <a href="{% url 'Menu' %}" class="btn btn-menu">
+                    <i class="fa fa-utensils"></i> Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .btn-back {
+        background: white;
+        color: #6b7280;
+        border: 2px solid #e5e7eb;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+    }
+
+    .btn-back:hover {
+        background: #f9fafb;
+        color: #1f2937;
+        text-decoration: none;
+    }
+
+    .order-detail-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .order-header-detail {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding-bottom: 30px;
+        border-bottom: 2px solid #f3f4f6;
+        margin-bottom: 30px;
+    }
+
+    .order-title {
+        font-size: 32px;
+        color: #1f2937;
+        margin-bottom: 10px;
+        font-weight: 700;
+    }
+
+    .order-date {
+        color: #6b7280;
+        font-size: 16px;
+        margin: 0;
+    }
+
+    .order-status {
+        padding: 12px 24px;
+        border-radius: 25px;
+        font-weight: 700;
+        font-size: 14px;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .status-pending { background: #fee2e2; color: #dc2626; }
+    .status-processing { background: #dbeafe; color: #2563eb; }
+    .status-shipped { background: #e0e7ff; color: #4f46e5; }
+    .status-delivered { background: #dcfce7; color: #16a34a; }
+    .status-cancelled { background: #f3f4f6; color: #6b7280; }
+
+    .info-section {
+        margin-bottom: 30px;
+        padding-bottom: 30px;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .info-section:last-of-type {
+        border-bottom: none;
+    }
+
+    .info-section h3 {
+        font-size: 18px;
+        color: #1f2937;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .info-section h3 i {
+        color: #ffbe33;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .info-label {
+        font-size: 14px;
+        color: #6b7280;
+        font-weight: 600;
+    }
+
+    .info-value {
+        font-size: 16px;
+        color: #1f2937;
+        font-weight: 600;
+    }
+
+    .address-text, .payment-text, .notes-text {
+        font-size: 16px;
+        color: #1f2937;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .items-table {
+        background: #f9fafb;
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .item-row:last-child {
+        border-bottom: none;
+    }
+
+    .item-info-detail {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex: 1;
+    }
+
+    .item-img {
+        width: 80px;
+        height: 80px;
+        border-radius: 12px;
+        object-fit: cover;
+        border: 2px solid #e5e7eb;
+    }
+
+    .item-img-placeholder {
+        width: 80px;
+        height: 80px;
+        border-radius: 12px;
+        background: #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #9ca3af;
+        font-size: 32px;
+    }
+
+    .item-details h4 {
+        font-size: 16px;
+        color: #1f2937;
+        margin-bottom: 5px;
+        font-weight: 700;
+    }
+
+    .item-details p {
+        font-size: 14px;
+        color: #6b7280;
+        margin: 0;
+    }
+
+    .item-qty {
+        font-size: 16px;
+        font-weight: 700;
+        color: #6b7280;
+        min-width: 80px;
+        text-align: center;
+    }
+
+    .item-total {
+        font-size: 18px;
+        font-weight: 700;
+        color: #16a34a;
+        min-width: 120px;
+        text-align: right;
+    }
+
+    .order-summary-detail {
+        background: #fffbeb;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+    }
+
+    .order-summary-detail h3 {
+        font-size: 18px;
+        color: #92400e;
+        margin-bottom: 20px;
+        font-weight: 700;
+    }
+
+    .summary-line {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        font-size: 16px;
+        color: #4b5563;
+    }
+
+    .total-line {
+        border-top: 2px solid #fde68a;
+        margin-top: 10px;
+        padding-top: 20px;
+        font-size: 24px;
+        color: #92400e;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        padding-top: 20px;
+    }
+
+    .btn {
+        padding: 14px 30px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 15px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-reorder {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: white;
+    }
+
+    .btn-reorder:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-cancel {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+    }
+
+    .btn-cancel:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-menu {
+        background: linear-gradient(135deg, #ffbe33 0%, #ff9800 100%);
+        color: white;
+    }
+
+    .btn-menu:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(255, 190, 51, 0.4);
+        text-decoration: none;
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .order-detail-card {
+            padding: 20px;
+        }
+
+        .order-header-detail {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .item-row {
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<script>
+    // Function to format time relative to now - REAL-TIME VERSION
+    function formatRelativeTime(dateString) {
+        // Parse the order date
+        const orderDate = new Date(dateString);
+        const now = new Date();
+        
+        // Calculate differences
+        const diffMs = now - orderDate;
+        const diffSeconds = Math.floor(diffMs / 1000);
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMs / 3600000);
+        const diffDays = Math.floor(diffMs / 86400000);
+        
+        // Format time for display
+        const timeStr = orderDate.toLocaleTimeString('en-US', { 
+            hour: 'numeric', 
+            minute: '2-digit',
+            hour12: true 
+        });
+        
+        const dateStr = orderDate.toLocaleDateString('en-US', { 
+            year: 'numeric',
+            month: 'long', 
+            day: 'numeric' 
+        });
+        
+        // Check if it's today
+        const isToday = now.toDateString() === orderDate.toDateString();
+        
+        // Check if it's yesterday
+        const yesterday = new Date(now);
+        yesterday.setDate(yesterday.getDate() - 1);
+        const isYesterday = yesterday.toDateString() === orderDate.toDateString();
+        
+        // Real-time relative formatting
+        if (diffSeconds < 30) {
+            return '<i class="fa fa-clock"></i> Placed just now';
+        } else if (diffSeconds < 60) {
+            return `<i class="fa fa-clock"></i> Placed ${diffSeconds} seconds ago`;
+        } else if (diffMins === 1) {
+            return '<i class="fa fa-clock"></i> Placed 1 minute ago';
+        } else if (diffMins < 60) {
+            return `<i class="fa fa-clock"></i> Placed ${diffMins} minutes ago`;
+        } else if (diffHours === 1 && isToday) {
+            return `<i class="fa fa-clock"></i> Placed 1 hour ago (Today at ${timeStr})`;
+        } else if (diffHours < 6 && isToday) {
+            return `<i class="fa fa-clock"></i> Placed ${diffHours} hours ago (Today at ${timeStr})`;
+        } else if (isToday) {
+            return `<i class="fa fa-calendar"></i> Placed today at ${timeStr}`;
+        } else if (isYesterday) {
+            return `<i class="fa fa-calendar"></i> Placed yesterday at ${timeStr}`;
+        } else if (diffDays < 7) {
+            const dayName = orderDate.toLocaleDateString('en-US', { weekday: 'long' });
+            return `<i class="fa fa-calendar"></i> Placed on ${dayName} at ${timeStr}`;
+        } else {
+            return `<i class="fa fa-calendar"></i> Placed on ${dateStr} at ${timeStr}`;
+        }
+    }
+
+    // Update the order time display when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        const orderTimeElement = document.getElementById('orderTime');
+        if (orderTimeElement) {
+            const orderTimeData = orderTimeElement.getAttribute('data-order-time');
+            if (orderTimeData) {
+                // Initial update
+                orderTimeElement.innerHTML = formatRelativeTime(orderTimeData);
+                
+                // Update every 10 seconds for very recent orders (< 5 minutes)
+                // Then every 30 seconds for orders < 1 hour
+                // Then every minute for older orders
+                function updateTime() {
+                    const now = new Date();
+                    const orderDate = new Date(orderTimeData);
+                    const diffMs = now - orderDate;
+                    const diffMins = Math.floor(diffMs / 60000);
+                    
+                    orderTimeElement.innerHTML = formatRelativeTime(orderTimeData);
+                    
+                    // Set next update interval based on order age
+                    let nextInterval;
+                    if (diffMins < 5) {
+                        nextInterval = 10000; // 10 seconds for very recent
+                    } else if (diffMins < 60) {
+                        nextInterval = 30000; // 30 seconds for recent
+                    } else {
+                        nextInterval = 60000; // 1 minute for older
+                    }
+                    
+                    setTimeout(updateTime, nextInterval);
+                }
+                
+                // Start the update cycle
+                updateTime();
+            }
+        }
+    });
+
+    function reorderItems(orderId) {
+        if (confirm('Do you want to add these items to your cart again?')) {
+            fetch(`/reorder/${orderId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Items successfully added to your cart!');
+                    window.location.href = '/cart/';
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            });
+        }
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}

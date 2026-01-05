@@ -1,0 +1,404 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block main %}
+<style>
+.success-container {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    padding: 50px 20px;
+}
+
+.success-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    max-width: 700px;
+    width: 100%;
+    padding: 50px 40px;
+    text-align: center;
+    animation: slideUp 0.6s ease;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.success-icon {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 30px;
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: scaleIn 0.8s ease;
+    box-shadow: 0 10px 30px rgba(34, 197, 94, 0.3);
+}
+
+@keyframes scaleIn {
+    0% {
+        transform: scale(0);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.success-icon i {
+    font-size: 60px;
+    color: white;
+}
+
+.success-title {
+    font-size: 32px;
+    font-weight: bold;
+    color: #1f2937;
+    margin-bottom: 15px;
+}
+
+.success-message {
+    font-size: 16px;
+    color: #6b7280;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+.order-status-tracker {
+    background: #f9fafb;
+    border-radius: 12px;
+    padding: 30px;
+    margin: 30px 0;
+}
+
+.status-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #1f2937;
+    margin-bottom: 25px;
+    text-align: left;
+}
+
+.status-steps {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.status-steps::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #e5e7eb;
+    z-index: 0;
+}
+
+.status-step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+.step-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+    font-size: 18px;
+    margin-bottom: 10px;
+    transition: all 0.3s;
+}
+
+.status-step.active .step-icon {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+.step-label {
+    font-size: 12px;
+    color: #6b7280;
+    font-weight: 600;
+    text-align: center;
+}
+
+.status-step.active .step-label {
+    color: #22c55e;
+}
+
+.order-info {
+    background: #fff;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 25px;
+    margin: 30px 0;
+    text-align: left;
+}
+
+.order-info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.order-info-row:last-child {
+    border-bottom: none;
+}
+
+.order-info-label {
+    font-weight: 600;
+    color: #4b5563;
+}
+
+.order-info-value {
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.order-total {
+    font-size: 20px;
+    color: #22c55e;
+}
+
+.estimated-time {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-radius: 10px;
+    padding: 15px 20px;
+    margin: 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.estimated-time i {
+    font-size: 24px;
+    color: #f59e0b;
+}
+
+.estimated-time-text {
+    font-weight: 700;
+    color: #92400e;
+    font-size: 16px;
+}
+
+.btn-group {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.btn-primary, .btn-secondary {
+    flex: 1;
+    padding: 15px 30px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 16px;
+    text-decoration: none;
+    transition: all 0.3s;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    color: white;
+    text-decoration: none;
+}
+
+.btn-secondary {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.btn-secondary:hover {
+    background: #e5e7eb;
+    color: #374151;
+    text-decoration: none;
+}
+
+.contact-support {
+    margin-top: 25px;
+    padding: 15px;
+    background: #eff6ff;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #1e40af;
+}
+
+.contact-support i {
+    margin-right: 5px;
+}
+
+@media (max-width: 576px) {
+    .success-card {
+        padding: 40px 25px;
+    }
+    
+    .btn-group {
+        flex-direction: column;
+    }
+    
+    .status-steps {
+        flex-wrap: wrap;
+    }
+    
+    .step-label {
+        font-size: 10px;
+    }
+}
+</style>
+
+<div class="success-container">
+    <div class="success-card">
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        
+        <h1 class="success-title">Order Placed Successfully!</h1>
+        <p class="success-message">
+            Thank you for your order! We've received your request and our kitchen is already preparing your delicious food.
+        </p>
+        
+        <!-- Order Status Tracker -->
+        <div class="order-status-tracker">
+            <h3 class="status-title"><i class="fas fa-shipping-fast"></i> Your Order is On The Way</h3>
+            
+            <div class="status-steps">
+                <div class="status-step active">
+                    <div class="step-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <span class="step-label">Order Placed</span>
+                </div>
+                
+                <div class="status-step active">
+                    <div class="step-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <span class="step-label">Preparing</span>
+                </div>
+                
+                <div class="status-step">
+                    <div class="step-icon">
+                        <i class="fas fa-motorcycle"></i>
+                    </div>
+                    <span class="step-label">On The Way</span>
+                </div>
+                
+                <div class="status-step">
+                    <div class="step-icon">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <span class="step-label">Delivered</span>
+                </div>
+            </div>
+            
+            <div class="estimated-time">
+                <i class="fas fa-clock"></i>
+                <span class="estimated-time-text">Estimated Delivery: 30-45 minutes</span>
+            </div>
+        </div>
+        
+        <!-- Order Details -->
+        <div class="order-info">
+            <div class="order-info-row">
+                <span class="order-info-label">Order Number:</span>
+                <span class="order-info-value">#ORD-{{ order.id|stringformat:"06d" }}</span>
+            </div>
+            <div class="order-info-row">
+                <span class="order-info-label">Customer Name:</span>
+                <span class="order-info-value">{{ order.get_full_name }}</span>
+            </div>
+            <div class="order-info-row">
+                <span class="order-info-label">Delivery Address:</span>
+                <span class="order-info-value">{{ order.address }}, {{ order.city }}</span>
+            </div>
+            <div class="order-info-row">
+                <span class="order-info-label">Payment Method:</span>
+                <span class="order-info-value">{{ order.payment_method|upper }}</span>
+            </div>
+            <div class="order-info-row">
+                <span class="order-info-label">Order Total:</span>
+                <span class="order-info-value order-total">₱{{ order.total|floatformat:2 }}</span>
+            </div>
+        </div>
+        
+        <div class="contact-support">
+            <i class="fas fa-headset"></i>
+            Need help? Contact us at <strong>christianjames.ortouste</strong> or call <strong>094-8797-026</strong>
+        </div>
+        
+        <div class="btn-group">
+            <a href="{% url 'Home' %}" class="btn-secondary">
+                <i class="fas fa-home"></i>Back to Home
+            </a>
+            <a href="{% url 'Menu' %}" class="btn-primary">
+                <i class="fas fa-utensils"></i>Order More
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+// Simulate order status progression (for demo purposes)
+setTimeout(() => {
+    const steps = document.querySelectorAll('.status-step');
+    let currentStep = 2; // Currently at "Preparing"
+    
+    setInterval(() => {
+        if (currentStep < steps.length) {
+            steps[currentStep].classList.add('active');
+            currentStep++;
+        }
+    }, 3000); // Progress every 3 seconds
+}, 2000);
+</script>
+{% endblock main %}

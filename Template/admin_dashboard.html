@@ -1,0 +1,2934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodGrab - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e0e7ff 0%, #f5f7fa 100%);
+        }
+        
+        .sidebar {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+        
+        .nav-item {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+        
+        .nav-item:hover {
+            background: #fef2f2;
+            color: #ef4444;
+            transform: translateX(5px);
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+        }
+        
+        .nav-item i {
+            font-size: 18px;
+            width: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+        }
+        
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .stat-number {
+            font-size: 42px;
+            font-weight: 700;
+            color: #f87171;
+            margin: 16px 0 8px 0;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: #9ca3af;
+            font-weight: 500;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+        
+        .logout-btn {
+            color: #ef4444;
+            font-weight: 600;
+            padding: 14px 18px;
+            border-radius: 14px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logout-btn:hover {
+            background: #fef2f2;
+        }
+        
+        .search-box {
+            background: #f9fafb;
+            border: none;
+            border-radius: 16px;
+            padding: 14px 20px 14px 50px;
+            width: 350px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        
+        .search-box:focus {
+            outline: none;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        /* Order Details Modal Styles */
+.order-section {
+    margin-bottom: 30px;
+    padding-bottom: 25px;
+    border-bottom: 2px solid #f3f4f6;
+}
+
+.order-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-title i {
+    color: #ef4444;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.info-item {
+    background: #f9fafb;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.info-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+}
+
+.info-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.customer-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: linear-gradient(135deg, #fef2f2 0%, #fff 100%);
+    padding: 20px;
+    border-radius: 16px;
+    border: 2px solid #fee2e2;
+}
+
+.customer-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #ef4444;
+}
+
+.customer-info h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 5px;
+}
+
+.customer-info p {
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.order-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: #f9fafb;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    transition: all 0.3s;
+}
+
+.order-item:hover {
+    background: #f3f4f6;
+    transform: translateX(5px);
+}
+
+.item-image {
+    width: 70px;
+    height: 70px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 2px solid #e5e7eb;
+}
+
+.item-details {
+    flex: 1;
+}
+
+.item-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 5px;
+}
+
+.item-quantity {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.item-price {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ef4444;
+}
+
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e5e7eb;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -26px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ef4444;
+    border: 3px solid white;
+    box-shadow: 0 0 0 2px #ef4444;
+}
+
+.timeline-content {
+    background: #f9fafb;
+    padding: 12px 15px;
+    border-radius: 10px;
+}
+
+.timeline-time {
+    font-size: 12px;
+    color: #6b7280;
+    font-weight: 600;
+}
+
+.timeline-text {
+    font-size: 14px;
+    color: #1f2937;
+    margin-top: 4px;
+}
+
+.total-section {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    padding: 25px;
+    border-radius: 16px;
+    color: white;
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.total-row:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.action-buttons .btn {
+    flex: 1;
+}
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .user-profile:hover {
+            background: #f9fafb;
+        }
+        
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 2px solid #fee;
+        }
+        
+        .notification-badge {
+            position: relative;
+        }
+        
+        .notification-badge::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+        
+        .table-row {
+            transition: all 0.2s ease;
+        }
+        
+        .table-row:hover {
+            background: #fafafa;
+        }
+        
+        .status-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .status-preparing, .status-processing {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        
+        .status-pending {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .status-delivered {
+            background: #fef9c3;
+            color: #ca8a04;
+        }
+
+        .status-shipped {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .status-cancelled {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+        
+        .menu-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s;
+        }
+        
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+        }
+        
+        .menu-card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #f3f4f6;
+        }
+        
+        .menu-card-body {
+            padding: 20px;
+        }
+        
+        .menu-card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+        
+        .menu-card-category {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #fee2e2;
+            color: #dc2626;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .menu-card-description {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .menu-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 2px solid #f3f4f6;
+        }
+        
+        .menu-card-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #22c55e;
+        }
+        
+        .menu-card-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .icon-btn-menu {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .icon-btn-menu.edit {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+        
+        .icon-btn-menu.edit:hover {
+            background: #2563eb;
+            color: white;
+        }
+        
+        .icon-btn-menu.delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .icon-btn-menu.delete:hover {
+            background: #dc2626;
+            color: white;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 2px solid #f3f4f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            font-size: 24px;
+            color: #1f2937;
+            font-weight: 700;
+        }
+        
+        .modal-close {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: #f3f4f6;
+            cursor: pointer;
+            font-size: 20px;
+            color: #6b7280;
+            transition: all 0.3s;
+        }
+        
+        .modal-close:hover {
+            background: #e5e7eb;
+        }
+        
+        .modal-body {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px dashed #e5e7eb;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            cursor: pointer;
+            background: #f9fafb;
+        }
+        
+        .form-group input[type="file"]:hover {
+            border-color: #ef4444;
+            background: white;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ef4444;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .image-preview {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 2px solid #f3f4f6;
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 18px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            min-width: 300px;
+        }
+        
+        .toast.success {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        }
+        
+        .toast.error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 24px;
+            grid-column: 1/-1;
+        }
+        
+        .empty-state i {
+            font-size: 60px;
+            color: #f87171;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            font-size: 24px;
+            color: #1f2937;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .empty-state p {
+            color: #6b7280;
+            margin-bottom: 25px;
+        }
+
+        .filter-input {
+            padding: 10px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: #ef4444;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="p-8">
+    <div class="flex gap-8 max-w-[1600px] mx-auto">
+        <!-- Sidebar -->
+        <aside class="sidebar w-64 p-6 h-fit sticky top-8">
+            <div class="text-center mb-8 pb-6 border-b border-gray-100">
+                <h1 class="text-xl font-bold text-gray-900">FoodGrab</h1>
+                <p class="text-xs text-gray-500 mt-1">Admin Dashboard</p>
+            </div>
+            
+            <nav class="mb-8">
+                <div class="nav-item active" onclick="showSection('overview')">
+                    <i class="fas fa-home"></i>
+                    <span>Overview</span>
+                </div>
+                <div class="nav-item" onclick="showSection('orders')">
+                    <i class="fas fa-receipt"></i>
+                    <span>Orders</span>
+                </div>
+                <div class="nav-item" onclick="showSection('menu')">
+                    <i class="fas fa-utensils"></i>
+                    <span>Menu</span>
+                </div>
+                <div class="nav-item" onclick="showSection('customers')">
+                    <i class="fas fa-users"></i>
+                    <span>Customers</span>
+                </div>
+                <div class="nav-item" onclick="showSection('analytics')">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </div>
+            </nav>
+
+            <div class="pt-6 border-t border-gray-100">
+                <div class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1">
+            <!-- Header -->
+            <header class="bg-white rounded-3xl p-6 shadow-md mb-8">
+                <div class="flex items-center justify-between">
+                    <div class="relative">
+                        <input type="text" id="searchBox" class="search-box" placeholder="Search...">
+                        <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <div class="notification-badge cursor-pointer">
+                            <i class="fas fa-bell text-2xl text-red-500"></i>
+                        </div>
+                        <div class="user-profile">
+                            <img src="https://i.pravatar.cc/150?img=12" alt="Admin" class="user-avatar">
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">Admin User</p>
+                            </div>
+                            <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overview Section -->
+            <div id="overviewSection">
+                <div class="grid grid-cols-4 gap-6 mb-8">
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm font-semibold text-gray-700">Food Items</span>
+                            <div class="stat-icon bg-red-100">
+                                <i class="fas fa-utensils text-red-500"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number" id="totalFoodItems">0</div>
+                        <div class="stat-label">Total menu items</div>
+                        <div class="mt-3">
+                            <canvas id="miniChart1" height="30"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm font-semibold text-gray-700">Orders</span>
+                            <div class="stat-icon bg-red-100">
+                                <i class="fas fa-receipt text-red-500"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number" id="totalOrders">0</div>
+                        <div class="stat-label">Total orders</div>
+                        <div class="mt-3">
+                            <canvas id="miniChart2" height="30"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm font-semibold text-gray-700">Customers</span>
+                            <div class="stat-icon bg-red-100">
+                                <i class="fas fa-users text-red-500"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number" id="totalCustomers">0</div>
+                        <div class="stat-label">Registered users</div>
+                        <div class="mt-3">
+                            <canvas id="miniChart3" height="30"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm font-semibold text-gray-700">Revenue</span>
+                            <div class="stat-icon bg-red-100">
+                                <i class="fas fa-peso-sign text-red-500"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number" id="totalRevenue">₱0</div>
+                        <div class="stat-label">Total revenue</div>
+                        <div class="mt-3">
+                            <canvas id="miniChart4" height="30"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-6 mb-8">
+                    <div class="chart-container col-span-2">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-bold text-gray-900">Sales Revenue</h3>
+                            <select class="px-4 py-2 border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:border-red-500">
+                                <option>Weekly</option>
+                                <option>Monthly</option>
+                                <option>Yearly</option>
+                            </select>
+                        </div>
+                        <div style="height: 320px;">
+                            <canvas id="salesRevenueChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-bold text-gray-900">Categories</h3>
+                        </div>
+                        <div style="height: 250px;" class="flex items-center justify-center">
+                            <canvas id="popularFoodChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-6">
+                    <div class="chart-container">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-bold text-gray-900">Summary</h3>
+                        </div>
+                        <div style="height: 200px;" class="flex items-center justify-center mb-4">
+                            <canvas id="summaryChart"></canvas>
+                        </div>
+                        <div class="space-y-3 mt-6">
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full bg-teal-500"></div>
+                                <span class="text-sm text-gray-700 font-medium">Customer Satisfaction</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                                <span class="text-sm text-gray-700 font-medium">Order Completion</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                                <span class="text-sm text-gray-700 font-medium">Revenue Growth</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container col-span-2">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-bold text-gray-900">Top Selling Items</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-gray-100">
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Item Name</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Revenue</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Orders</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="topSellingItems">
+                                    <tr><td colspan="3" class="py-8 text-center text-gray-500">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Section -->
+            <div id="ordersSection" class="hidden">
+                <div class="table-container">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900">Orders Management</h2>
+                        <div class="flex items-center gap-3">
+                            <select id="orderStatusFilter" onchange="filterOrders()" class="px-4 py-2 border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:border-red-500">
+                                <option value="all">All Status</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Delivered">Delivered</option>
+                            </select>
+                            <button onclick="loadOrders()" class="px-4 py-2 bg-red-500 text-white rounded-xl text-sm font-medium hover:bg-red-600">
+                                <i class="fas fa-sync-alt mr-2"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+                    
+                    
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b-2 border-gray-100">
+                                    <th class="text-left py-4 px-4 text-xs font-bold text-gray-500 uppercase">Order ID</th>
+                                    <th class="text-left py-4 px-4 text-xs font-bold text-gray-500 uppercase">Time</th>
+                                    <th class="text-left py-4 px-4 text-xs font-bold text-gray-500 uppercase">Customer</th>
+                                    <th class="text-left py-4 px-4 text-xs font-bold text-gray-500 uppercase">Items</th>
+                                    <th class="text-left py-4 px-4 text-xs font-bold text-gray-500 uppercase">Total</th>
+                                    <th class="text-left py-4 px-4 text-xs font-bold text-gray-500 uppercase">Status</th>
+                                    <th class="text-left py-4 px-4 text-xs font-bold text-gray-500 uppercase">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody">
+                                <tr><td colspan="7" class="py-8 text-center text-gray-500">Loading orders...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu Management Section -->
+            <div id="menuSection" class="hidden">
+                <!-- Header -->
+                <div class="bg-white rounded-3xl p-6 shadow-md mb-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900">
+                            <i class="fas fa-utensils text-red-500 mr-3"></i>Menu Management
+                        </h2>
+                        <div class="flex gap-3">
+                            <button class="btn btn-success" onclick="openAddCategoryModal()">
+                                <i class="fas fa-plus"></i> Add Category
+                            </button>
+                            <button class="btn btn-primary" onclick="openAddModal()">
+                                <i class="fas fa-plus"></i> Add Menu Item
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="flex gap-4 items-center">
+                        <div class="flex items-center gap-3">
+                            <label class="text-sm font-semibold text-gray-700">Category:</label>
+                            <select id="categoryFilter" onchange="filterItems()" class="filter-input min-w-[200px]">
+                                <option value="all">All Categories</option>
+                            </select>
+                        </div>
+                        <div class="flex-1 relative">
+                            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" id="searchInput" placeholder="Search menu items..." oninput="filterItems()" class="filter-input w-full pl-12">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Menu Grid -->
+                <div class="menu-grid" id="menuGrid">
+                    <div class="empty-state">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <h3>Loading menu items...</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customers Section -->
+            <div id="customersSection" class="hidden">
+                <div class="table-container">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900">Customers Management</h2>
+                        <button onclick="loadCustomers()" class="px-4 py-2 bg-red-500 text-white rounded-xl text-sm font-medium hover:bg-red-600">
+                            <i class="fas fa-sync-alt mr-2"></i>Refresh
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b-2 border-gray-100">
+                                    <th class="text-left py-4 px-4 text-xs font-bold text-gray-500 uppercase">Customer</th>
+                                    <th class="text-left py-4 px-4 text-xs font-bold text-gray-500 uppercase">Email</th>
+                                    <th class="text-left py-4 px-4 text-xs font-bold text-gray-500 uppercase">Phone</th>
+                                    <th class="text-left py-4 px-4 text-xs font-bold text-gray-500 uppercase">Orders</th>
+                                    <th class="text-left py-4 px-4 text-xs font-bold text-gray-500 uppercase">Total Spent</th>
+                                    <th class="text-left py-4 px-4 text-xs font-bold text-gray-500 uppercase">Joined</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody">
+                                <tr><td colspan="6" class="py-8 text-center text-gray-500">Loading customers...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div id="analyticsSection" class="hidden">
+                <div class="bg-white rounded-3xl p-6 shadow-md mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900">
+                        <i class="fas fa-chart-line text-red-500 mr-3"></i>Analytics Overview
+                    </h2>
+                    <p class="text-gray-600 mt-2">Comprehensive insights into your restaurant performance</p>
+                </div>
+
+                <!-- Key Metrics Row -->
+                <div class="grid grid-cols-4 gap-6 mb-8">
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm font-semibold text-gray-700">Total Sales</span>
+                            <div class="stat-icon bg-green-100">
+                                <i class="fas fa-peso-sign text-green-500"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number text-green-500" id="analyticsTotalSales">₱0</div>
+                        <div class="stat-label">This month</div>
+                        <div class="flex items-center gap-2 mt-3">
+                            <span class="text-xs font-semibold text-green-600 bg-green-100 px-2 py-1 rounded">
+                                <i class="fas fa-arrow-up"></i> 12.5%
+                            </span>
+                            <span class="text-xs text-gray-500">vs last month</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm font-semibold text-gray-700">Avg Order Value</span>
+                            <div class="stat-icon bg-blue-100">
+                                <i class="fas fa-shopping-cart text-blue-500"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number text-blue-500" id="analyticsAvgOrder">₱0</div>
+                        <div class="stat-label">Per transaction</div>
+                        <div class="flex items-center gap-2 mt-3">
+                            <span class="text-xs font-semibold text-blue-600 bg-blue-100 px-2 py-1 rounded">
+                                <i class="fas fa-arrow-up"></i> 8.3%
+                            </span>
+                            <span class="text-xs text-gray-500">vs last month</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm font-semibold text-gray-700">Total Orders</span>
+                            <div class="stat-icon bg-purple-100">
+                                <i class="fas fa-receipt text-purple-500"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number text-purple-500" id="analyticsTotalOrders">0</div>
+                        <div class="stat-label">Completed orders</div>
+                        <div class="flex items-center gap-2 mt-3">
+                            <span class="text-xs font-semibold text-purple-600 bg-purple-100 px-2 py-1 rounded">
+                                <i class="fas fa-arrow-up"></i> 15.7%
+                            </span>
+                            <span class="text-xs text-gray-500">vs last month</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm font-semibold text-gray-700">Customer Growth</span>
+                            <div class="stat-icon bg-orange-100">
+                                <i class="fas fa-users text-orange-500"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number text-orange-500" id="analyticsNewCustomers">0</div>
+                        <div class="stat-label">New customers</div>
+                        <div class="flex items-center gap-2 mt-3">
+                            <span class="text-xs font-semibold text-orange-600 bg-orange-100 px-2 py-1 rounded">
+                                <i class="fas fa-arrow-up"></i> 22.1%
+                            </span>
+                            <span class="text-xs text-gray-500">vs last month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row 1 -->
+                <div class="grid grid-cols-3 gap-6 mb-8">
+                    <div class="chart-container col-span-2">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-bold text-gray-900">Revenue Trends</h3>
+                            <div class="flex gap-2">
+                                <button class="px-3 py-1 text-sm rounded-lg bg-red-500 text-white font-medium" onclick="updateRevenueTrend('week')">Week</button>
+                                <button class="px-3 py-1 text-sm rounded-lg bg-gray-200 text-gray-700 font-medium" onclick="updateRevenueTrend('month')">Month</button>
+                                <button class="px-3 py-1 text-sm rounded-lg bg-gray-200 text-gray-700 font-medium" onclick="updateRevenueTrend('year')">Year</button>
+                            </div>
+                        </div>
+                        <div style="height: 320px;">
+                            <canvas id="revenueTrendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-bold text-gray-900">Order Status</h3>
+                        </div>
+                        <div style="height: 280px;" class="flex items-center justify-center">
+                            <canvas id="orderStatusChart"></canvas>
+                        </div>
+                        <div class="mt-4 space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="flex items-center gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                                    Delivered
+                                </span>
+                                <span class="font-semibold" id="deliveredCount">0</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="flex items-center gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                                    Processing
+                                </span>
+                                <span class="font-semibold" id="processingCount">0</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="flex items-center gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                    Pending
+                                </span>
+                                <span class="font-semibold" id="pendingCount">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row 2 -->
+                <div class="grid grid-cols-2 gap-6 mb-8">
+                    <div class="chart-container">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-bold text-gray-900">Top Performing Categories</h3>
+                        </div>
+                        <div style="height: 300px;">
+                            <canvas id="categoryPerformanceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-bold text-gray-900">Peak Hours Analysis</h3>
+                        </div>
+                        <div style="height: 300px;">
+                            <canvas id="peakHoursChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Tables -->
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="chart-container">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-bold text-gray-900">Best Selling Items</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-gray-100">
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Item</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Sold</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Revenue</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Trend</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bestSellingTable">
+                                    <tr><td colspan="4" class="py-8 text-center text-gray-500">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-bold text-gray-900">Customer Insights</h3>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-xl">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-sm font-semibold text-gray-700">Repeat Customers</span>
+                                    <span class="text-2xl font-bold text-blue-600" id="repeatCustomers">0%</span>
+                                </div>
+                                <div class="w-full bg-white rounded-full h-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" style="width: 0%" id="repeatCustomersBar"></div>
+                                </div>
+                            </div>
+                            <div class="bg-gradient-to-r from-green-50 to-green-100 p-4 rounded-xl">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-sm font-semibold text-gray-700">Customer Satisfaction</span>
+                                    <span class="text-2xl font-bold text-green-600" id="customerSatisfaction">0%</span>
+                                </div>
+                                <div class="w-full bg-white rounded-full h-2">
+                                    <div class="bg-green-500 h-2 rounded-full" style="width: 0%" id="satisfactionBar"></div>
+                                </div>
+                            </div>
+                            <div class="bg-gradient-to-r from-purple-50 to-purple-100 p-4 rounded-xl">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-sm font-semibold text-gray-700">Average Rating</span>
+                                    <span class="text-2xl font-bold text-purple-600" id="avgRating">0.0</span>
+                                </div>
+                                <div class="flex gap-1">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Add/Edit Menu Item Modal -->
+    <div class="modal" id="itemModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Menu Item</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="itemForm" onsubmit="saveMenuItem(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="itemId">
+                    
+                    <div class="form-group">
+                        <label>Item Name *</label>
+                        <input type="text" id="itemName" required placeholder="e.g., BBQ Chicken Pizza">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Description *</label>
+                        <textarea id="itemDescription" required placeholder="Describe your menu item..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Price (₱) *</label>
+                        <input type="number" id="itemPrice" min="0" step="0.01" required placeholder="0.00">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="itemCategory" required>
+                            <option value="">Select a category</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Image</label>
+                        <input type="file" id="itemImageFile" accept="image/*" onchange="previewImageFile(this)">
+                        <img id="imagePreview" class="image-preview">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Item
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div class="modal" id="categoryModal">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h2>Add New Category</h2>
+                <button class="modal-close" onclick="closeCategoryModal()">&times;</button>
+            </div>
+            <form id="categoryForm" onsubmit="saveCategory(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Category Name *</label>
+                        <input type="text" id="categoryName" required placeholder="e.g., Pizza, Burgers, Desserts">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeCategoryModal()">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Add Category
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Get CSRF token from Django
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+
+        let salesChart, popularChart, summaryChart;
+        let miniCharts = {};
+        let currentMenuItems = [];
+        let allCategories = [];
+        let isEditMode = false;
+
+        // Load on page ready
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStatistics();
+            loadOrders();
+            loadMenuData();
+            loadCustomers();
+        });
+
+        // Section Navigation
+        function showSection(section) {
+            const sections = ['overviewSection', 'ordersSection', 'menuSection', 'customersSection', 'analyticsSection'];
+            sections.forEach(s => {
+                document.getElementById(s).classList.add('hidden');
+            });
+            document.getElementById(section + 'Section').classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.nav-item').classList.add('active');
+
+            if (section === 'menu') {
+                loadMenuData();
+            } else if (section === 'orders') {
+                loadOrders();
+            } else if (section === 'customers') {
+                loadCustomers();
+            } else if (section === 'analytics') {
+                loadAnalytics();
+            }
+        }
+
+        // Statistics
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/admin/statistics/');
+                const data = await response.json();
+
+                document.getElementById('totalFoodItems').textContent = data.overview.total_products;
+                document.getElementById('totalOrders').textContent = data.overview.total_orders;
+                document.getElementById('totalCustomers').textContent = data.overview.total_customers;
+                document.getElementById('totalRevenue').textContent = '₱' + data.overview.total_revenue.toFixed(2);
+
+                createMiniChart('miniChart1', [8, 12, 10, 15, 13, 18, data.overview.total_products]);
+                createMiniChart('miniChart2', [5, 8, 12, 15, 18, 20, data.overview.total_orders]);
+                createMiniChart('miniChart3', [3, 5, 7, 10, 12, 15, data.overview.total_customers]);
+                createMiniChart('miniChart4', [1000, 1500, 2000, 2500, 3000, 3500, data.overview.total_revenue]);
+
+                createSalesChart(data.sales_data);
+                createPopularChart(data.category_data);
+                createSummaryChart();
+                loadTopItems();
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        function createMiniChart(canvasId, data) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            if (miniCharts[canvasId]) {
+                miniCharts[canvasId].destroy();
+            }
+            miniCharts[canvasId] = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['', '', '', '', '', '', ''],
+                    datasets: [{
+                        data: data,
+                        borderColor: '#f87171',
+                        backgroundColor: 'rgba(248, 113, 113, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { display: false },
+                        y: { display: false }
+                    }
+                }
+            });
+        }
+
+        function createSalesChart(salesData) {
+            const ctx = document.getElementById('salesRevenueChart').getContext('2d');
+            if (salesChart) salesChart.destroy();
+
+            salesChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: salesData.labels,
+                    datasets: [{
+                        label: 'Revenue',
+                        data: salesData.values,
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#ef4444',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f3f4f6', drawBorder: false },
+                            ticks: { callback: value => '₱' + value.toFixed(0) }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function createPopularChart(categoryData) {
+            const ctx = document.getElementById('popularFoodChart').getContext('2d');
+            if (popularChart) popularChart.destroy();
+
+            const labels = categoryData.map(item => item.name);
+            const values = categoryData.map(item => item.value);
+            const colors = ['#f87171', '#fbbf24', '#2dd4bf', '#a78bfa', '#fb923c'];
+
+            popularChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: colors.slice(0, values.length),
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        function createSummaryChart() {
+            const ctx = document.getElementById('summaryChart').getContext('2d');
+            if (summaryChart) summaryChart.destroy();
+
+            summaryChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Customer Satisfaction', 'Order Completion', 'Revenue Growth'],
+                    datasets: [{
+                        data: [40, 35, 25],
+                        backgroundColor: ['#2dd4bf', '#f87171', '#fbbf24'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        async function loadTopItems() {
+            try {
+                const response = await fetch('/admin/top-items/');
+                const data = await response.json();
+                
+                const tbody = document.getElementById('topSellingItems');
+                
+                if (data.items.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" class="py-8 text-center text-gray-500">No items found</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = data.items.slice(0, 4).map(item => `
+                    <tr class="table-row border-b border-gray-50">
+                        <td class="py-4 px-4">
+                            <div class="flex items-center gap-3">
+                                <img src="${item.image || 'https://via.placeholder.com/100'}" class="w-12 h-12 rounded-xl object-cover" onerror="this.src='https://via.placeholder.com/100'">
+                                <div>
+                                    <p class="font-semibold text-gray-900">${item.name}</p>
+                                    <p class="text-xs text-gray-500">Popular item</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-4 px-4 font-semibold text-gray-900">₱${item.revenue.toFixed(2)}</td>
+                        <td class="py-4 px-4 font-bold text-gray-900">${item.sold}</td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading top items:', error);
+            }
+        }
+
+        async function loadOrders() {
+            try {
+                const response = await fetch('/admin/all-orders/');
+                const data = await response.json();
+                
+                const tbody = document.getElementById('ordersTableBody');
+
+                if (data.orders.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-gray-500">No orders found</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.orders.map(order => {
+                    const statusClass = 'status-' + order.status.toLowerCase();
+                    const date = new Date(order.created_at);
+                    
+                    // Use the customer's actual profile picture from the API, with proper fallback
+                    let profilePic;
+                    if (order.customer.profile_picture && order.customer.profile_picture.trim() !== '') {
+                        profilePic = order.customer.profile_picture;
+                    } else {
+                        profilePic = `https://ui-avatars.com/api/?name=${encodeURIComponent(order.customer.name)}&background=ef4444&color=fff&size=100`;
+                    }
+
+                    return `
+                        <tr class="table-row border-b border-gray-50">
+                            <td class="py-4 px-4 font-semibold text-gray-900">${order.order_number}</td>
+                            <td class="py-4 px-4 text-gray-700">${date.toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit'})}</td>
+                            <td class="py-4 px-4">
+                                <div class="flex items-center gap-3">
+                                    <img src="${profilePic}" 
+                                         class="w-10 h-10 rounded-full object-cover border-2 border-gray-200"
+                                         onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(order.customer.name)}&background=ef4444&color=fff&size=100'">
+                                    <div>
+                                        <p class="font-semibold text-gray-900">${order.customer.name}</p>
+                                        <p class="text-xs text-gray-500">${order.customer.email}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-4 px-4 text-gray-700">${order.items_count} items</td>
+                            <td class="py-4 px-4 font-semibold text-gray-900">₱${order.total.toFixed(2)}</td>
+                            <td class="py-4 px-4">
+                                <span class="status-badge ${statusClass}">${order.status}</span>
+                            </td>
+                            <td class="py-4 px-4">
+                                <div class="flex items-center gap-2">
+                                    <div class="action-btn bg-teal-100 text-teal-600 hover:bg-teal-200" onclick="viewOrder(${order.id})">
+                                        <i class="fas fa-eye text-sm"></i>
+                                    </div>
+                                    <div class="action-btn bg-green-100 text-green-600 hover:bg-green-200" onclick="updateOrderStatus(${order.id})">
+                                        <i class="fas fa-check text-sm"></i>
+                                    </div>
+                                    <div class="action-btn bg-red-100 text-red-600 hover:bg-red-200" onclick="deleteOrder(${order.id})">
+                                        <i class="fas fa-trash text-sm"></i>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('ordersTableBody').innerHTML = '<tr><td colspan="7" class="py-8 text-center text-red-500">Error loading orders</td></tr>';
+            }
+        }
+
+        async function viewOrder(orderId) {
+    currentOrderId = orderId;
+    
+    try {
+        const response = await fetch(`/admin/order-details/${orderId}/`);
+        const data = await response.json();
+        
+        if (data.success) {
+            populateOrderDetails(data.order);
+            document.getElementById('orderDetailsModal').classList.add('active');
+        } else {
+            showToast('Error loading order details: ' + data.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error fetching order details:', error);
+        showToast('Failed to load order details', 'error');
+    }
+}
+
+        async function loadCustomers() {
+            try {
+                const response = await fetch('/admin/customers/');
+                const data = await response.json();
+                
+                const tbody = document.getElementById('customersTableBody');
+
+                if (data.customers.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-gray-500">No customers found</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.customers.map(customer => {
+                    // Use the customer's profile picture from the API
+                    const profilePic = customer.profile_picture ? 
+                        customer.profile_picture : 
+                        `https://ui-avatars.com/api/?name=${encodeURIComponent(customer.name)}&background=ef4444&color=fff&size=100`;
+                    
+                    return `
+                        <tr class="table-row border-b border-gray-50">
+                            <td class="py-4 px-4">
+                                <div class="flex items-center gap-3">
+                                    <img src="${profilePic}" 
+                                         class="w-10 h-10 rounded-lg object-cover"
+                                         onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(customer.name)}&background=ef4444&color=fff&size=100'">
+                                    <div>
+                                        <p class="font-semibold text-gray-900">${customer.name}</p>
+                                        <p class="text-xs text-gray-500">@${customer.username}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-4 px-4 text-gray-700">${customer.email}</td>
+                            <td class="py-4 px-4 text-gray-700">N/A</td>
+                            <td class="py-4 px-4 font-semibold text-gray-900">${customer.order_count}</td>
+                            <td class="py-4 px-4 font-semibold text-green-600">₱${customer.total_spent.toFixed(2)}</td>
+                            <td class="py-4 px-4 text-gray-700">${new Date(customer.joined).toLocaleDateString()}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading customers:', error);
+            }
+        }
+
+        async function filterOrders() {
+            const status = document.getElementById('orderStatusFilter').value;
+            try {
+                const response = await fetch(`/admin/all-orders/?status=${status}`);
+                const data = await response.json();
+                
+                const tbody = document.getElementById('ordersTableBody');
+
+                if (data.orders.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-gray-500">No orders found</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.orders.map(order => {
+                    const statusClass = 'status-' + order.status.toLowerCase();
+                    const date = new Date(order.created_at);
+                    
+                    // Use the customer's actual profile picture from the API, with proper fallback
+                    let profilePic;
+                    if (order.customer.profile_picture && order.customer.profile_picture.trim() !== '') {
+                        profilePic = order.customer.profile_picture;
+                    } else {
+                        profilePic = `https://ui-avatars.com/api/?name=${encodeURIComponent(order.customer.name)}&background=ef4444&color=fff&size=100`;
+                    }
+
+                    return `
+                        <tr class="table-row border-b border-gray-50">
+                            <td class="py-4 px-4 font-semibold text-gray-900">${order.order_number}</td>
+                            <td class="py-4 px-4 text-gray-700">${date.toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit'})}</td>
+                            <td class="py-4 px-4">
+                                <div class="flex items-center gap-3">
+                                    <img src="${profilePic}" 
+                                         class="w-10 h-10 rounded-full object-cover border-2 border-gray-200"
+                                         onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(order.customer.name)}&background=ef4444&color=fff&size=100'">
+                                    <div>
+                                        <p class="font-semibold text-gray-900">${order.customer.name}</p>
+                                        <p class="text-xs text-gray-500">${order.customer.email}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-4 px-4 text-gray-700">${order.items_count} items</td>
+                            <td class="py-4 px-4 font-semibold text-gray-900">₱${order.total.toFixed(2)}</td>
+                            <td class="py-4 px-4">
+                                <span class="status-badge ${statusClass}">${order.status}</span>
+                            </td>
+                            <td class="py-4 px-4">
+                                <div class="flex items-center gap-2">
+                                    <div class="action-btn bg-teal-100 text-teal-600 hover:bg-teal-200" onclick="viewOrder(${order.id})">
+                                        <i class="fas fa-eye text-sm"></i>
+                                    </div>
+                                    <div class="action-btn bg-green-100 text-green-600 hover:bg-green-200" onclick="updateOrderStatus(${order.id})">
+                                        <i class="fas fa-check text-sm"></i>
+                                    </div>
+                                    <div class="action-btn bg-red-100 text-red-600 hover:bg-red-200" onclick="deleteOrder(${order.id})">
+                                        <i class="fas fa-trash text-sm"></i>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error filtering orders:', error);
+            }
+        }
+
+        function viewOrder(orderId) {
+            showToast(`Viewing order details...`, 'success');
+        }
+
+        async function updateOrderStatus(orderId) {
+            // Get current order status
+            const orderRow = event.target.closest('tr');
+            const currentStatus = orderRow.querySelector('.status-badge').textContent.trim();
+            
+            // Simple two-step progression: Pending -> Processing -> Delivered
+            const statusProgression = {
+                'Pending': 'Processing',
+                'Processing': 'Delivered'
+            };
+            
+            const nextStatus = statusProgression[currentStatus];
+            
+            if (!nextStatus) {
+                showToast('Order is already at final status', 'error');
+                return;
+            }
+            
+            try {
+                const formData = new FormData();
+                formData.append('order_id', orderId);
+                formData.append('status', nextStatus);
+
+                const response = await fetch('/admin/update-order-status/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showToast(`Order updated to ${nextStatus}`, 'success');
+                    loadOrders();
+                    loadStatistics();
+                } else {
+                    showToast('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                console.error('Error updating order:', error);
+                showToast('Failed to update order status', 'error');
+            }
+        }
+
+        // Menu Management
+        async function loadMenuData() {
+            try {
+                const response = await fetch('/admin/menu-management/');
+                const data = await response.json();
+                
+                currentMenuItems = data.items;
+                allCategories = data.categories;
+                
+                populateCategoryFilter();
+                populateCategorySelect();
+                renderMenuItems();
+            } catch (error) {
+                console.error('Error loading menu data:', error);
+                showToast('Failed to load menu items', 'error');
+            }
+        }
+
+        function populateCategoryFilter() {
+            const filter = document.getElementById('categoryFilter');
+            filter.innerHTML = '<option value="all">All Categories</option>';
+            allCategories.forEach(cat => {
+                filter.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+            });
+        }
+
+        function populateCategorySelect() {
+            const select = document.getElementById('itemCategory');
+            select.innerHTML = '<option value="">Select a category</option>';
+            allCategories.forEach(cat => {
+                select.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+            });
+        }
+
+        function renderMenuItems(items = currentMenuItems) {
+            const grid = document.getElementById('menuGrid');
+
+            if (items.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-utensils"></i>
+                        <h3>No Menu Items Found</h3>
+                        <p>Start by adding your first menu item!</p>
+                        <button class="btn btn-primary" onclick="openAddModal()">
+                            <i class="fas fa-plus"></i> Add Menu Item
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = items.map(item => `
+                <div class="menu-card">
+                    <img src="${item.image_url || 'https://via.placeholder.com/400x300?text=No+Image'}" 
+                         class="menu-card-image" 
+                         alt="${item.name}"
+                         onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'">
+                    <div class="menu-card-body">
+                        <div class="menu-card-title">${item.name}</div>
+                        <span class="menu-card-category">${item.category}</span>
+                        <p class="menu-card-description">${item.description}</p>
+                        <div class="menu-card-footer">
+                            <div class="menu-card-price">₱${item.price.toFixed(2)}</div>
+                            <div class="menu-card-actions">
+                                <button class="icon-btn-menu edit" onclick="editItem(${item.id})" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="icon-btn-menu delete" onclick="confirmDelete(${item.id}, '${item.name.replace(/'/g, "\\'")}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        let orderToDelete = null;
+
+function deleteOrder(orderId) {
+    // Store the order ID
+    orderToDelete = orderId;
+    
+    // Show custom confirmation modal
+    document.getElementById('deleteOrderNumber').textContent = `#ORD-${String(orderId).padStart(6, '0')}`;
+    document.getElementById('deleteConfirmModal').classList.add('active');
+}
+
+function closeDeleteModal() {
+    document.getElementById('deleteConfirmModal').classList.remove('active');
+    orderToDelete = null;
+}
+
+async function confirmDeleteOrder() {
+    if (!orderToDelete) {
+        showToast('No order selected', 'error');
+        return;
+    }
+    
+    // Close the modal first
+    closeDeleteModal();
+    
+    // Show loading toast
+    showToast('Deleting order...', 'success');
+    
+    try {
+        const formData = new FormData();
+        formData.append('order_id', orderToDelete);
+
+        const response = await fetch('/admin/delete-order/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken
+            },
+            body: formData
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+            showToast(data.message, 'success');
+            
+            // Reload orders and statistics
+            await loadOrders();
+            await loadStatistics();
+        } else {
+            showToast('Error: ' + data.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting order:', error);
+        showToast('Failed to delete order', 'error');
+    } finally {
+        orderToDelete = null;
+    }
+}
+
+// Close delete modal when clicking outside
+document.addEventListener('DOMContentLoaded', function() {
+    const deleteModal = document.getElementById('deleteConfirmModal');
+    if (deleteModal) {
+        deleteModal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDeleteModal();
+            }
+        });
+    }
+});
+
+        function filterItems() {
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            let filtered = currentMenuItems;
+
+            if (categoryFilter !== 'all') {
+                filtered = filtered.filter(item => item.category_id == categoryFilter);
+            }
+
+            if (searchTerm) {
+                filtered = filtered.filter(item => 
+                    item.name.toLowerCase().includes(searchTerm) ||
+                    item.description.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            renderMenuItems(filtered);
+        }
+
+        function openAddModal() {
+            isEditMode = false;
+            document.getElementById('modalTitle').textContent = 'Add Menu Item';
+            document.getElementById('itemForm').reset();
+            document.getElementById('itemId').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('itemImageFile').value = '';
+            document.getElementById('itemModal').classList.add('active');
+        }
+
+        function editItem(itemId) {
+            isEditMode = true;
+            const item = currentMenuItems.find(i => i.id === itemId);
+            if (item) {
+                document.getElementById('modalTitle').textContent = 'Edit Menu Item';
+                document.getElementById('itemId').value = item.id;
+                document.getElementById('itemName').value = item.name;
+                document.getElementById('itemDescription').value = item.description;
+                document.getElementById('itemPrice').value = item.price;
+                document.getElementById('itemCategory').value = item.category_id;
+                document.getElementById('itemImageFile').value = '';
+                
+                if (item.image_url) {
+                    const preview = document.getElementById('imagePreview');
+                    preview.src = item.image_url;
+                    preview.style.display = 'block';
+                }
+                
+                document.getElementById('itemModal').classList.add('active');
+            }
+        }
+
+        function confirmDelete(itemId, itemName) {
+            if (confirm(`Are you sure you want to delete "${itemName}"?`)) {
+                deleteItem(itemId);
+            }
+        }
+
+        async function deleteItem(itemId) {
+            try {
+                const formData = new FormData();
+                formData.append('item_id', itemId);
+
+                const response = await fetch('/admin/delete-menu-item/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    loadMenuData();
+                    loadStatistics();
+                } else {
+                    showToast('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting item:', error);
+                showToast('Failed to delete item', 'error');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('itemModal').classList.remove('active');
+        }
+
+        function previewImageFile(input) {
+            const preview = document.getElementById('imagePreview');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+        async function updateOrderStatus(orderId) {
+            // Get current order status
+            const orderRow = event.target.closest('tr');
+            const currentStatus = orderRow.querySelector('.status-badge').textContent.trim();
+            
+            // Define status progression
+            const statusProgression = {
+                'Pending': 'Processing',
+                'Processing': 'Shipped',
+                'Shipped': 'Delivered'
+            };
+            
+            const nextStatus = statusProgression[currentStatus];
+            
+            if (!nextStatus) {
+                showToast('Order is already at final status', 'error');
+                return;
+            }
+            
+            try {
+                const formData = new FormData();
+                formData.append('order_id', orderId);
+                formData.append('status', nextStatus);
+
+                const response = await fetch('/admin/update-order-status/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showToast(`Order updated to ${nextStatus}`, 'success');
+                    loadOrders();
+                    loadStatistics();
+                } else {
+                    showToast('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                console.error('Error updating order:', error);
+                showToast('Failed to update order status', 'error');
+            }
+        }
+
+        async function saveMenuItem(event) {
+            event.preventDefault();
+
+            const itemId = document.getElementById('itemId').value;
+            const name = document.getElementById('itemName').value;
+            const description = document.getElementById('itemDescription').value;
+            const price = parseFloat(document.getElementById('itemPrice').value);
+            const categoryId = document.getElementById('itemCategory').value;
+            const imageFile = document.getElementById('itemImageFile').files[0];
+
+            const formData = new FormData();
+            formData.append('name', name);
+            formData.append('description', description);
+            formData.append('price', price);
+            formData.append('category_id', categoryId);
+            
+            if (imageFile) {
+                formData.append('image', imageFile);
+            }
+
+            if (isEditMode && itemId) {
+                formData.append('item_id', itemId);
+                
+                try {
+                    const response = await fetch('/admin/update-menu-item/', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken
+                        },
+                        body: formData
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        closeModal();
+                        loadMenuData();
+                        loadStatistics();
+                    } else {
+                        showToast('Error: ' + data.error, 'error');
+                    }
+                } catch (error) {
+                    console.error('Error updating item:', error);
+                    showToast('Failed to update item', 'error');
+                }
+            } else {
+                try {
+                    const response = await fetch('/admin/add-menu-item/', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken
+                        },
+                        body: formData
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        closeModal();
+                        loadMenuData();
+                        loadStatistics();
+                    } else {
+                        showToast('Error: ' + data.error, 'error');
+                    }
+                } catch (error) {
+                    console.error('Error adding item:', error);
+                    showToast('Failed to add item', 'error');
+                }
+            }
+        }
+
+        async function deleteOrder(orderId) {
+    // Show confirmation dialog
+    if (!confirm('⚠️ Are you sure you want to delete this order? This action cannot be undone!')) {
+        return;
+    }
+    
+    try {
+        const formData = new FormData();
+        formData.append('order_id', orderId);
+
+        const response = await fetch('/admin/delete-order/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken
+            },
+            body: formData
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+            showToast(data.message, 'success');
+            // Reload orders and statistics
+            loadOrders();
+            loadStatistics();
+        } else {
+            showToast('Error: ' + data.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting order:', error);
+        showToast('Failed to delete order', 'error');
+    }
+}
+
+        // Category Management
+        function openAddCategoryModal() {
+            document.getElementById('categoryForm').reset();
+            document.getElementById('categoryModal').classList.add('active');
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').classList.remove('active');
+        }
+
+        async function saveCategory(event) {
+            event.preventDefault();
+
+            const categoryName = document.getElementById('categoryName').value;
+            const formData = new FormData();
+            formData.append('category_name', categoryName);
+
+            try {
+                const response = await fetch('/admin/add-category/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    closeCategoryModal();
+                    loadMenuData();
+                } else {
+                    showToast('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                console.error('Error adding category:', error);
+                showToast('Failed to add category', 'error');
+            }
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                showToast('Logging out');
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 1500);
+            }
+        }
+
+        // Analytics Functions
+        let revenueTrendChart, orderStatusChart, categoryPerformanceChart, peakHoursChart;
+
+        async function loadAnalytics() {
+            try {
+                const response = await fetch('/admin/statistics/');
+                const data = await response.json();
+                
+                // Update key metrics
+                document.getElementById('analyticsTotalSales').textContent = '₱' + data.overview.total_revenue.toFixed(2);
+                const avgOrder = data.overview.total_orders > 0 ? data.overview.total_revenue / data.overview.total_orders : 0;
+                document.getElementById('analyticsAvgOrder').textContent = '₱' + avgOrder.toFixed(2);
+                document.getElementById('analyticsTotalOrders').textContent = data.overview.total_orders;
+                document.getElementById('analyticsNewCustomers').textContent = data.overview.total_customers;
+                
+                // Create charts
+                createRevenueTrendChart(data.sales_data);
+                await createOrderStatusChart();
+                createCategoryPerformanceChart(data.category_data);
+                createPeakHoursChart();
+                await loadBestSellingItems();
+                loadCustomerInsights();
+                
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+                showToast('Failed to load analytics data', 'error');
+            }
+        }
+
+        function createRevenueTrendChart(salesData) {
+            const ctx = document.getElementById('revenueTrendChart').getContext('2d');
+            if (revenueTrendChart) revenueTrendChart.destroy();
+
+            revenueTrendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: salesData.labels,
+                    datasets: [{
+                        label: 'Revenue',
+                        data: salesData.values,
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#ef4444',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Revenue: ₱' + context.parsed.y.toFixed(2);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f3f4f6' },
+                            ticks: { callback: value => '₱' + value.toFixed(0) }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        async function createOrderStatusChart() {
+            const ctx = document.getElementById('orderStatusChart').getContext('2d');
+            if (orderStatusChart) orderStatusChart.destroy();
+
+            try {
+                const response = await fetch('/admin/all-orders/');
+                const data = await response.json();
+                
+                const statusCounts = {
+                    'Delivered': 0,
+                    'Processing': 0,
+                    'Pending': 0,
+                    'Shipped': 0,
+                    'Cancelled': 0
+                };
+                
+                data.orders.forEach(order => {
+                    if (statusCounts.hasOwnProperty(order.status)) {
+                        statusCounts[order.status]++;
+                    }
+                });
+                
+                document.getElementById('deliveredCount').textContent = statusCounts['Delivered'];
+                document.getElementById('processingCount').textContent = statusCounts['Processing'];
+                document.getElementById('pendingCount').textContent = statusCounts['Pending'];
+
+                orderStatusChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Delivered', 'Processing', 'Pending', 'Shipped', 'Cancelled'],
+                        datasets: [{
+                            data: [
+                                statusCounts['Delivered'],
+                                statusCounts['Processing'],
+                                statusCounts['Pending'],
+                                statusCounts['Shipped'],
+                                statusCounts['Cancelled']
+                            ],
+                            backgroundColor: ['#22c55e', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        cutout: '65%'
+                    }
+                });
+            } catch (error) {
+                console.error('Error creating order status chart:', error);
+            }
+        }
+
+        function createCategoryPerformanceChart(categoryData) {
+            const ctx = document.getElementById('categoryPerformanceChart').getContext('2d');
+            if (categoryPerformanceChart) categoryPerformanceChart.destroy();
+
+            const labels = categoryData.map(item => item.name);
+            const values = categoryData.map(item => item.value);
+
+            categoryPerformanceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Items',
+                        data: values,
+                        backgroundColor: '#ef4444',
+                        borderRadius: 8,
+                        barThickness: 40
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f3f4f6' }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function createPeakHoursChart() {
+            const ctx = document.getElementById('peakHoursChart').getContext('2d');
+            if (peakHoursChart) peakHoursChart.destroy();
+
+            const hours = ['8AM', '10AM', '12PM', '2PM', '4PM', '6PM', '8PM', '10PM'];
+            const orders = [12, 25, 45, 35, 28, 52, 48, 20];
+
+            peakHoursChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: hours,
+                    datasets: [{
+                        label: 'Orders',
+                        data: orders,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#3b82f6',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f3f4f6' }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        async function loadBestSellingItems() {
+            try {
+                const response = await fetch('/admin/top-items/');
+                const data = await response.json();
+                
+                const tbody = document.getElementById('bestSellingTable');
+                
+                if (data.items.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-gray-500">No items found</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = data.items.slice(0, 5).map((item, index) => {
+                    const trendIcon = index % 2 === 0 ? 
+                        '<i class="fas fa-arrow-up text-green-500"></i>' : 
+                        '<i class="fas fa-arrow-down text-red-500"></i>';
+                    
+                    return `
+                        <tr class="table-row border-b border-gray-50">
+                            <td class="py-3 px-4">
+                                <div class="font-semibold text-gray-900">${item.name}</div>
+                            </td>
+                            <td class="py-3 px-4 font-semibold text-gray-900">${item.sold}</td>
+                            <td class="py-3 px-4 font-semibold text-green-600">₱${item.revenue.toFixed(2)}</td>
+                            <td class="py-3 px-4">${trendIcon}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading best selling items:', error);
+            }
+        }
+
+        function loadCustomerInsights() {
+            // Simulated data - replace with real API calls
+            const repeatRate = 68;
+            const satisfaction = 92;
+            const rating = 4.5;
+            
+            document.getElementById('repeatCustomers').textContent = repeatRate + '%';
+            document.getElementById('repeatCustomersBar').style.width = repeatRate + '%';
+            
+            document.getElementById('customerSatisfaction').textContent = satisfaction + '%';
+            document.getElementById('satisfactionBar').style.width = satisfaction + '%';
+            
+            document.getElementById('avgRating').textContent = rating.toFixed(1);
+        }
+
+        function updateRevenueTrend(period) {
+            // Update button styles
+            event.target.parentElement.querySelectorAll('button').forEach(btn => {
+                btn.classList.remove('bg-red-500', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            event.target.classList.remove('bg-gray-200', 'text-gray-700');
+            event.target.classList.add('bg-red-500', 'text-white');
+            
+            // Reload chart with new data
+            loadStatistics();
+        }
+        let currentOrderId = null;
+
+async function viewOrder(orderId) {
+    currentOrderId = orderId;
+    
+    try {
+        const response = await fetch(`/admin/order-details/${orderId}/`);
+        const data = await response.json();
+        
+        if (data.success) {
+            populateOrderDetails(data.order);
+            document.getElementById('orderDetailsModal').classList.add('active');
+        } else {
+            showToast('Error loading order details: ' + data.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error fetching order details:', error);
+        showToast('Failed to load order details', 'error');
+    }
+}
+
+function populateOrderDetails(order) {
+    // Order Information
+    document.getElementById('orderNumber').textContent = order.order_number;
+    
+    const orderDate = new Date(order.created_at);
+    document.getElementById('orderDate').textContent = orderDate.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    
+    const statusClass = 'status-' + order.status.toLowerCase().replace(' ', '-');
+    document.getElementById('orderStatus').innerHTML = `
+        <span class="status-badge ${statusClass}">${order.status}</span>
+    `;
+    
+    document.getElementById('paymentMethod').textContent = order.payment_method.toUpperCase();
+    
+    // Customer Information
+    const profilePic = order.customer.profile_picture || 
+        `https://ui-avatars.com/api/?name=${encodeURIComponent(order.customer.name)}&background=ef4444&color=fff&size=100`;
+    
+    document.getElementById('customerCard').innerHTML = `
+        <img src="${profilePic}" 
+             class="customer-avatar" 
+             alt="${order.customer.name}"
+             onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(order.customer.name)}&background=ef4444&color=fff&size=100'">
+        <div class="customer-info">
+            <h3>${order.customer.name}</h3>
+            <p><i class="fas fa-envelope mr-2"></i>${order.customer.email}</p>
+            ${order.customer.phone ? `<p><i class="fas fa-phone mr-2"></i>${order.customer.phone}</p>` : ''}
+        </div>
+    `;
+    
+    // Delivery Address
+    // Delivery Address
+document.getElementById('deliveryAddress').textContent = order.delivery_address;
+
+// Order Notes (if available)
+const notesSection = document.getElementById('orderNotesSection');
+const notesElement = document.getElementById('orderNotes');
+if (order.notes && order.notes.trim() !== '') {
+    notesElement.textContent = order.notes;
+    notesSection.style.display = 'block';
+} else {
+    notesSection.style.display = 'none';
+}
+
+// Order Items
+    
+    // Order Items
+    const itemsList = document.getElementById('orderItemsList');
+    itemsList.innerHTML = order.items.map(item => `
+        <div class="order-item">
+            <img src="${item.image || 'https://via.placeholder.com/100?text=Food'}" 
+                 class="item-image" 
+                 alt="${item.name}"
+                 onerror="this.src='https://via.placeholder.com/100?text=Food'">
+            <div class="item-details">
+                <div class="item-name">${item.name}</div>
+                <div class="item-quantity">Quantity: ${item.quantity}</div>
+            </div>
+            <div class="item-price">₱${item.total.toFixed(2)}</div>
+        </div>
+    `).join('');
+    
+    // Order Timeline
+    if (order.timeline && order.timeline.length > 0) {
+        const timeline = document.getElementById('orderTimeline');
+        timeline.innerHTML = order.timeline.map(event => {
+            const eventDate = new Date(event.timestamp);
+            return `
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-time">${eventDate.toLocaleString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        })}</div>
+                        <div class="timeline-text">${event.status}</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    // Order Summary
+    document.getElementById('subtotal').textContent = '₱' + order.subtotal.toFixed(2);
+    document.getElementById('deliveryFee').textContent = '₱' + order.delivery_fee.toFixed(2);
+    document.getElementById('taxAmount').textContent = '₱' + order.tax.toFixed(2);
+    document.getElementById('totalAmount').textContent = '₱' + order.total.toFixed(2);
+}
+
+function closeOrderDetailsModal() {
+    document.getElementById('orderDetailsModal').classList.remove('active');
+    currentOrderId = null;
+}
+
+async function updateOrderStatusFromModal() {
+    if (!currentOrderId) {
+        showToast('No order selected', 'error');
+        return;
+    }
+    
+    try {
+        const formData = new FormData();
+        formData.append('order_id', currentOrderId);
+        formData.append('status', 'Delivered');
+
+        const response = await fetch('/admin/update-order-status/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken
+            },
+            body: formData
+        });
+
+        const data = await response.json();
+        if (data.success) {
+            showToast(data.message, 'success');
+            closeOrderDetailsModal();
+            loadOrders();
+            loadStatistics();
+        } else {
+            showToast('Error: ' + data.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error updating order:', error);
+        showToast('Failed to update order status', 'error');
+    }
+}
+
+function printOrder() {
+    window.print();
+}
+
+// Close modal when clicking outside
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('orderDetailsModal');
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeOrderDetailsModal();
+            }
+        });
+    }
+});
+
+    </script>
+    <!-- Order Details Modal -->
+<div class="modal" id="orderDetailsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>
+                <i class="fas fa-receipt"></i>
+                Order Details
+            </h2>
+            <button class="modal-close" onclick="closeOrderDetailsModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+
+
+            <!-- Order Information -->
+
+            <div class="order-section">
+                <div class="section-title">
+                    <i class="fas fa-info-circle"></i>
+                    Order Information
+                </div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Order Number</div>
+                        <div class="info-value" id="orderNumber">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Order Date</div>
+                        <div class="info-value" id="orderDate">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Status</div>
+                        <div id="orderStatus">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Payment Method</div>
+                        <div class="info-value" id="paymentMethod">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Information -->
+            <div class="order-section">
+                <div class="section-title">
+                    <i class="fas fa-user"></i>
+                    Customer Information
+                </div>
+                <div class="customer-card" id="customerCard">
+                    <!-- Will be populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Delivery Address -->
+            <div class="order-section">
+                <div class="section-title">
+                    <i class="fas fa-map-marker-alt"></i>
+                    Delivery Address
+                </div>
+                <div class="info-item">
+                    <div class="info-value" id="deliveryAddress">-</div>
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="order-section">
+                <div class="section-title">
+                    <i class="fas fa-shopping-bag"></i>
+                    Order Items
+                </div>
+                
+                <div id="orderItemsList">
+                    <!-- Will be populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Order Timeline -->
+            <div class="order-section">
+                <div class="section-title">
+                    <i class="fas fa-clock"></i>
+                    Order Timeline
+                </div>
+                <div class="timeline" id="orderTimeline">
+                    <!-- Will be populated dynamically -->
+                </div>
+            </div>
+             <!-- Order Notes (if any) -->
+                        <div class="order-section" id="orderNotesSection" style="display: none;">
+                            <div class="section-title">
+                                <i class="fas fa-sticky-note"></i>
+                                Order Notes
+                            </div>
+                            <div class="info-item" style="background: #fffbeb; border: 2px solid #fcd34d;">
+                                <div class="info-value" id="orderNotes" style="color: #92400e; white-space: pre-wrap;">-</div>
+                            </div>
+                        </div>
+
+            <!-- Order Summary -->
+            <div class="order-section">
+                <div class="total-section">
+                    <div class="total-row">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">₱0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Delivery Fee:</span>
+                        <span id="deliveryFee">₱0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Tax:</span>
+                        <span id="taxAmount">₱0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Total:</span>
+                        <span id="totalAmount">₱0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn btn-success" onclick="updateOrderStatusFromModal()">
+                    <i class="fas fa-check"></i> Mark as Delivered
+                </button>
+                <button class="btn btn-primary" onclick="printOrder()">
+                    <i class="fas fa-print"></i> Print Order
+                </button>
+                <button class="btn btn-secondary" onclick="closeOrderDetailsModal()">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Delete Confirmation Modal -->
+<div class="modal" id="deleteConfirmModal">
+    <div class="modal-content" style="max-width: 500px;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #fee2e2 0%, #fff 100%);">
+            <h2 style="color: #dc2626;">
+                <i class="fas fa-exclamation-triangle"></i>
+                Confirm Delete
+            </h2>
+            <button class="modal-close" onclick="closeDeleteModal()">&times;</button>
+        </div>
+        <div class="modal-body" style="padding: 40px 30px;">
+            <div style="text-align: center;">
+                <div style="width: 80px; height: 80px; background: #fee2e2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                    <i class="fas fa-trash-alt" style="font-size: 36px; color: #dc2626;"></i>
+                </div>
+                <h3 style="font-size: 20px; color: #1f2937; margin-bottom: 10px;">Delete Order?</h3>
+                <p style="color: #6b7280; margin-bottom: 8px;">Are you sure you want to delete order <strong id="deleteOrderNumber"></strong>?</p>
+                <p style="color: #dc2626; font-size: 14px; font-weight: 600;">⚠️ This action cannot be undone!</p>
+            </div>
+        </div>
+        <div class="modal-footer" style="gap: 10px;">
+            <button class="btn btn-secondary" onclick="closeDeleteModal()" style="flex: 1;">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+            <button class="btn" onclick="confirmDeleteOrder()" style="flex: 1; background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); color: white;">
+                <i class="fas fa-trash-alt"></i> Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
